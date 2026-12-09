@@ -1,16 +1,15 @@
 # Bot report
-Updated 2026-12-09 16:52 UTC
+Updated 2026-12-09 18:27 UTC
 
 ## bot1
-- Equity: $86,248.02
-- Closed trades: 18 (8 winners)
-- Realized P/L: $-13,752.20
-- Open positions: 1 (unrealized P/L $0.79)
-  - AVXX: bought at 15.88, now 15.89, 0.08%
+- Equity: $86,216.53
+- Closed trades: 19 (8 winners)
+- Realized P/L: $-13,782.90
+- Open positions: 0 (unrealized P/L $0.00)
 
 ## bot2
-- Equity: $100,244.19
+- Equity: $100,243.67
 - Closed trades: 16 (11 winners)
 - Realized P/L: $245.26
-- Open positions: 1 (unrealized P/L $-0.52)
-  - IBIT: bought at 28.73, now 28.71, -0.05%
+- Open positions: 1 (unrealized P/L $-1.04)
+  - IBIT: bought at 28.73, now 28.70, -0.10%
