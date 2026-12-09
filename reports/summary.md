@@ -1,16 +1,16 @@
 # Bot report
-Updated 2026-12-08 22:03 UTC
+Updated 2026-12-09 16:52 UTC
 
 ## bot1
-- Equity: $86,247.27
+- Equity: $86,248.02
 - Closed trades: 18 (8 winners)
 - Realized P/L: $-13,752.20
-- Open positions: 0 (unrealized P/L $0.00)
+- Open positions: 1 (unrealized P/L $0.79)
+  - AVXX: bought at 15.88, now 15.89, 0.08%
 
 ## bot2
-- Equity: $100,154.50
-- Closed trades: 14 (9 winners)
-- Realized P/L: $164.10
-- Open positions: 2 (unrealized P/L $-9.06)
-  - NVDA: bought at 131.62, now 130.59, -0.78%
-  - SOXL: bought at 32.83, now 32.79, -0.12%
+- Equity: $100,244.19
+- Closed trades: 16 (11 winners)
+- Realized P/L: $245.26
+- Open positions: 1 (unrealized P/L $-0.52)
+  - IBIT: bought at 28.73, now 28.71, -0.05%
