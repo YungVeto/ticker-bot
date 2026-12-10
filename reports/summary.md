@@ -1,12 +1,12 @@
 # Bot report
-Updated 2026-12-10 18:34 UTC
+Updated 2026-12-10 20:34 UTC
 
 ## bot1
-- Equity: $86,222.10
+- Equity: $86,209.30
 - Closed trades: 19 (8 winners)
 - Realized P/L: $-13,782.90
-- Open positions: 1 (unrealized P/L $5.60)
-  - ACOR: bought at 24.53, now 24.67, 0.57%
+- Open positions: 1 (unrealized P/L $-7.20)
+  - ACOR: bought at 24.53, now 24.35, -0.73%
 
 ## bot2
 - Equity: $100,150.72
