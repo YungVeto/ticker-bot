@@ -1,5 +1,5 @@
 # Bot report
-Updated 2026-12-10 16:44 UTC
+Updated 2026-12-10 18:34 UTC
 
 ## bot1
 - Equity: $86,222.10
@@ -9,8 +9,7 @@ Updated 2026-12-10 16:44 UTC
   - ACOR: bought at 24.53, now 24.67, 0.57%
 
 ## bot2
-- Equity: $100,165.42
-- Closed trades: 17 (11 winners)
-- Realized P/L: $181.56
-- Open positions: 1 (unrealized P/L $-15.53)
-  - SOXL: bought at 33.25, now 32.74, -1.55%
+- Equity: $100,150.72
+- Closed trades: 18 (11 winners)
+- Realized P/L: $151.33
+- Open positions: 0 (unrealized P/L $0.00)
