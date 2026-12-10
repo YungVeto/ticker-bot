@@ -1,15 +1,16 @@
 # Bot report
-Updated 2026-12-09 22:20 UTC
+Updated 2026-12-10 16:44 UTC
 
 ## bot1
-- Equity: $86,216.53
+- Equity: $86,222.10
 - Closed trades: 19 (8 winners)
 - Realized P/L: $-13,782.90
-- Open positions: 0 (unrealized P/L $0.00)
+- Open positions: 1 (unrealized P/L $5.60)
+  - ACOR: bought at 24.53, now 24.67, 0.57%
 
 ## bot2
-- Equity: $100,232.18
-- Closed trades: 16 (11 winners)
-- Realized P/L: $245.26
-- Open positions: 1 (unrealized P/L $-12.53)
-  - IBIT: bought at 28.73, now 28.37, -1.25%
+- Equity: $100,165.42
+- Closed trades: 17 (11 winners)
+- Realized P/L: $181.56
+- Open positions: 1 (unrealized P/L $-15.53)
+  - SOXL: bought at 33.25, now 32.74, -1.55%
