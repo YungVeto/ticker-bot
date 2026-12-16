@@ -1,16 +1,16 @@
 # Bot report
-Updated 2026-12-15 13:17 UTC
+Updated 2026-12-16 07:22 UTC
 
 ## bot1
-- Equity: $86,053.74
-- Closed trades: 21 (8 winners)
-- Realized P/L: $-13,840.05
-- Open positions: 1 (unrealized P/L $-105.53)
-  - VOGX: bought at 16.18, now 14.45, -10.69%
+- Equity: $85,898.69
+- Closed trades: 22 (8 winners)
+- Realized P/L: $-13,975.35
+- Open positions: 1 (unrealized P/L $-125.28)
+  - RPGL: bought at 43.22, now 38.00, -12.08%
 
 ## bot2
-- Equity: $100,090.06
-- Closed trades: 19 (12 winners)
-- Realized P/L: $164.26
-- Open positions: 1 (unrealized P/L $-73.49)
-  - SOXL: bought at 34.62, now 32.08, -7.35%
+- Equity: $100,081.73
+- Closed trades: 20 (12 winners)
+- Realized P/L: $97.99
+- Open positions: 1 (unrealized P/L $-15.55)
+  - NVDA: bought at 122.82, now 120.91, -1.55%
