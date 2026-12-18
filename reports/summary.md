@@ -1,17 +1,17 @@
 # Bot report
-Updated 2026-12-17 23:36 UTC
+Updated 2026-12-18 19:44 UTC
 
 ## bot1
-- Equity: $85,880.32
-- Closed trades: 23 (8 winners)
-- Realized P/L: $-14,148.63
-- Open positions: 2 (unrealized P/L $29.69)
-  - FIV: bought at 24.66, now 25.54, 3.57%
-  - OCC: bought at 12.71, now 12.64, -0.55%
+- Equity: $85,833.54
+- Closed trades: 24 (9 winners)
+- Realized P/L: $-14,114.33
+- Open positions: 2 (unrealized P/L $-51.38)
+  - LIS: bought at 15.00, now 14.46, -3.60%
+  - OCC: bought at 12.71, now 12.51, -1.57%
 
 ## bot2
-- Equity: $100,301.00
-- Closed trades: 22 (14 winners)
-- Realized P/L: $328.85
-- Open positions: 1 (unrealized P/L $-27.10)
-  - NVDA: bought at 137.66, now 133.93, -2.71%
+- Equity: $100,340.70
+- Closed trades: 23 (15 winners)
+- Realized P/L: $339.24
+- Open positions: 1 (unrealized P/L $2.27)
+  - SOXL: bought at 44.89, now 44.99, 0.23%
