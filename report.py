@@ -7,11 +7,17 @@ import requests
 
 BASE = "https://paper-api.alpaca.markets/v2"
 BOTS = {
-    "bot1": (os.environ["ALPACA_KEY"], os.environ["ALPACA_SECRET"]),
-    "bot2": (os.environ["ALPACA_KEY_2"], os.environ["ALPACA_SECRET_2"]),
+    "bot1": (os.environ["ALPACA_KEY"].strip(),
+             os.environ["ALPACA_SECRET"].strip()),
+    "bot2": (os.environ["ALPACA_KEY_2"].strip(),
+             os.environ["ALPACA_SECRET_2"].strip()),
 }
 FIELDS = ["symbol", "side", "buy_time", "buy_price", "sell_time",
           "sell_price", "qty", "pnl_usd", "pnl_pct", "days_held"]
+
+# Bot 1 only counts trades opened on/after this time (UTC)
+SINCE = {"bot1": datetime(2026, 12, 19, 0, 0)}
+
 os.makedirs("reports", exist_ok=True)
 os.makedirs("docs", exist_ok=True)
 
@@ -88,6 +94,10 @@ data = {}
 for name, (key, secret) in BOTS.items():
     h = {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret}
     trades = closed_trades(h)
+    if name in SINCE:
+        cut = SINCE[name].isoformat(" ")
+        trades = [t for t in trades
+                  if min(t["buy_time"], t["sell_time"]) >= cut]
     write_csv(f"reports/{name}_trades.csv", trades, FIELDS)
     positions = get(h, "/positions")
     equity[name] = float(get(h, "/account")["equity"])
@@ -107,7 +117,8 @@ for name, (key, secret) in BOTS.items():
     ]
     for p in positions:
         summary.append(
-            f"  - {p['symbol']}: bought at {float(p['avg_entry_price']):.2f}, "
+            f"  - {p['symbol']} ({p['side']}): entry "
+            f"{float(p['avg_entry_price']):.2f}, "
             f"now {float(p['current_price']):.2f}, "
             f"{float(p['unrealized_plpc']):.2%}")
     summary.append("")
@@ -160,13 +171,16 @@ def sign(x):
 
 
 def card(label, value, css=""):
-    return f"<div class='card'><b>{label}</b><span class='{css}'>{value}</span></div>"
+    return (f"<div class='card'><b>{label}</b>"
+            f"<span class='{css}'>{value}</span></div>")
 
 
 def chart(ordered):
-    pts = [(float(r["bot1_equity"]), float(r["bot2_equity"])) for r in ordered]
+    pts = [(float(r["bot1_equity"]), float(r["bot2_equity"]))
+           for r in ordered]
     if len(pts) < 2:
-        return "<p class='muted'>The chart appears once there are two days of data.</p>"
+        return ("<p class='muted'>The chart appears once there are "
+                "two days of data.</p>")
     lo = min(min(p) for p in pts)
     hi = max(max(p) for p in pts)
     if hi == lo:
@@ -183,8 +197,10 @@ def chart(ordered):
 
     return (
         f"<svg viewBox='0 0 {w} {ht}' class='chart'>"
-        f"<polyline points='{line(0)}' fill='none' stroke='#2f80ed' stroke-width='2.5'/>"
-        f"<polyline points='{line(1)}' fill='none' stroke='#f2994a' stroke-width='2.5'/>"
+        f"<polyline points='{line(0)}' fill='none' "
+        "stroke='#2f80ed' stroke-width='2.5'/>"
+        f"<polyline points='{line(1)}' fill='none' "
+        "stroke='#f2994a' stroke-width='2.5'/>"
         "</svg><p class='muted'>"
         "<span style='color:#2f80ed'>&#9632;</span> Bot 1 &nbsp; "
         "<span style='color:#f2994a'>&#9632;</span> Bot 2 &nbsp; "
@@ -205,12 +221,14 @@ def bot_section(label, d):
         "</div><h3>OPEN POSITIONS</h3>",
     ]
     if d["positions"]:
-        out.append("<div class='scroll'><table><tr><th>Stock</th><th>Entry</th>"
-                   "<th>Now</th><th>P/L</th></tr>")
+        out.append("<div class='scroll'><table><tr><th>Stock</th>"
+                   "<th>Side</th><th>Entry</th><th>Now</th>"
+                   "<th>P/L</th></tr>")
         for p in d["positions"]:
             pl = float(p["unrealized_plpc"])
             out.append(
                 f"<tr><td>{html.escape(p['symbol'])}</td>"
+                f"<td>{html.escape(p['side'])}</td>"
                 f"<td>{float(p['avg_entry_price']):.2f}</td>"
                 f"<td>{float(p['current_price']):.2f}</td>"
                 f"<td class='{sign(pl)}'>{pl:.2%}</td></tr>")
@@ -219,14 +237,19 @@ def bot_section(label, d):
         out.append("<p class='muted'>None</p>")
     out.append("<h3>RECENT CLOSED TRADES</h3>")
     if t:
-        out.append("<div class='scroll'><table><tr><th>Stock</th><th>Buy</th>"
-                   "<th>Sell</th><th>P/L</th><th>%</th><th>Days</th></tr>")
+        out.append("<div class='scroll'><table><tr><th>Stock</th>"
+                   "<th>Side</th><th>Buy</th><th>Sell</th><th>P/L</th>"
+                   "<th>%</th><th>Days</th></tr>")
         for x in reversed(t[-15:]):
             out.append(
                 f"<tr><td>{html.escape(x['symbol'])}</td>"
-                f"<td>{x['buy_price']:.2f}</td><td>{x['sell_price']:.2f}</td>"
-                f"<td class='{sign(x['pnl_usd'])}'>{money(x['pnl_usd'])}</td>"
-                f"<td class='{sign(x['pnl_pct'])}'>{x['pnl_pct']:.2f}%</td>"
+                f"<td>{html.escape(x['side'])}</td>"
+                f"<td>{x['buy_price']:.2f}</td>"
+                f"<td>{x['sell_price']:.2f}</td>"
+                f"<td class='{sign(x['pnl_usd'])}'>"
+                f"{money(x['pnl_usd'])}</td>"
+                f"<td class='{sign(x['pnl_pct'])}'>"
+                f"{x['pnl_pct']:.2f}%</td>"
                 f"<td>{x['days_held']}</td></tr>")
         out.append("</table></div>")
     else:
@@ -245,7 +268,7 @@ page = (
     "<h1>Bot dashboard</h1>"
     f"<p class='muted'>Updated {now:%Y-%m-%d %H:%M} UTC</p>"
     "<h2>Equity</h2>" + chart(ordered)
-    + bot_section("Bot 1 (top gainer)", data["bot1"])
+    + bot_section("Bot 1 (short)", data["bot1"])
     + bot_section("Bot 2 (most active)", data["bot2"])
     + "</body></html>"
 )
