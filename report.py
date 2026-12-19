@@ -10,8 +10,8 @@ BOTS = {
     "bot1": (os.environ["ALPACA_KEY"], os.environ["ALPACA_SECRET"]),
     "bot2": (os.environ["ALPACA_KEY_2"], os.environ["ALPACA_SECRET_2"]),
 }
-FIELDS = ["symbol", "buy_time", "buy_price", "sell_time", "sell_price",
-          "qty", "pnl_usd", "pnl_pct", "days_held"]
+FIELDS = ["symbol", "side", "buy_time", "buy_price", "sell_time",
+          "sell_price", "qty", "pnl_usd", "pnl_pct", "days_held"]
 os.makedirs("reports", exist_ok=True)
 os.makedirs("docs", exist_ok=True)
 
@@ -43,28 +43,40 @@ def closed_trades(h):
         sym = o["symbol"]
         price = float(o["filled_avg_price"])
         when = ts(o["filled_at"])
-        if o["side"] == "buy":
-            lots.setdefault(sym, []).append([qty, price, when])
-            continue
+        side = o["side"]
+        opposite = "short" if side == "buy" else "long"
+        book = lots.setdefault(sym, [])
         left = qty
-        while left > 1e-9 and lots.get(sym):
-            lot = lots[sym][0]
+        while left > 1e-9 and book and book[0][3] == opposite:
+            lot = book[0]
             take = min(left, lot[0])
+            if lot[3] == "long":
+                pnl = (price - lot[1]) * take
+                pct = (price / lot[1] - 1) * 100
+                b_time, b_price, s_time, s_price = lot[2], lot[1], when, price
+            else:
+                pnl = (lot[1] - price) * take
+                pct = (lot[1] - price) / lot[1] * 100
+                b_time, b_price, s_time, s_price = when, price, lot[2], lot[1]
             trades.append({
                 "symbol": sym,
-                "buy_time": lot[2].isoformat(" "),
-                "buy_price": round(lot[1], 2),
-                "sell_time": when.isoformat(" "),
-                "sell_price": round(price, 2),
+                "side": lot[3],
+                "buy_time": b_time.isoformat(" "),
+                "buy_price": round(b_price, 2),
+                "sell_time": s_time.isoformat(" "),
+                "sell_price": round(s_price, 2),
                 "qty": round(take, 4),
-                "pnl_usd": round((price - lot[1]) * take, 2),
-                "pnl_pct": round((price / lot[1] - 1) * 100, 2),
+                "pnl_usd": round(pnl, 2),
+                "pnl_pct": round(pct, 2),
                 "days_held": (when - lot[2]).days,
             })
             lot[0] -= take
             left -= take
             if lot[0] <= 1e-9:
-                lots[sym].pop(0)
+                book.pop(0)
+        if left > 1e-9:
+            book.append([left, price, when,
+                         "long" if side == "buy" else "short"])
     return trades
 
 
