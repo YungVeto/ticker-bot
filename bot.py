@@ -8,11 +8,11 @@ H = {
     "APCA-API-KEY-ID": os.environ["ALPACA_KEY"].strip(),
     "APCA-API-SECRET-KEY": os.environ["ALPACA_SECRET"].strip(),
 }
-NOTIONAL = "1000"    # dollars per paper trade
+NOTIONAL = "1000"    # max dollars per short position
 MIN_PRICE = 10.0     # skip cheap, spiky stocks
-TAKE_PROFIT = 0.01   # sell at +1%
-STOP_LOSS = -0.02    # sell at -2%
-MAX_DAYS = 3         # sell after 3 days
+TAKE_PROFIT = 0.01   # close at +1% profit
+STOP_LOSS = -0.02    # close at -2% loss
+MAX_DAYS = 3         # close after 3 days
 
 
 def get(url, **params):
@@ -21,11 +21,11 @@ def get(url, **params):
     return r.json()
 
 
-def days_held(sym):
+def days_held(sym, open_side):
     orders = get(f"{TRADE}/orders", status="closed", symbols=sym,
                  direction="desc", limit=50)
     for o in orders:
-        if o["side"] == "buy" and o["filled_at"]:
+        if o["side"] == open_side and o["filled_at"]:
             t = datetime.strptime(o["filled_at"][:19], "%Y-%m-%dT%H:%M:%S")
             t = t.replace(tzinfo=timezone.utc)
             return (datetime.now(timezone.utc) - t).days
@@ -36,8 +36,9 @@ def check_sells():
     for p in get(f"{TRADE}/positions"):
         sym = p["symbol"]
         pl = float(p["unrealized_plpc"])
-        days = days_held(sym)
-        print(f"{sym}: P/L {pl:.2%}, held {days} days")
+        open_side = "sell" if p["side"] == "short" else "buy"
+        days = days_held(sym, open_side)
+        print(f"{sym} ({p['side']}): P/L {pl:.2%}, held {days} days")
         reason = None
         if pl >= TAKE_PROFIT:
             reason = "take profit"
@@ -48,13 +49,15 @@ def check_sells():
         if reason:
             r = requests.delete(f"{TRADE}/positions/{sym}",
                                 headers=H, timeout=30)
-            print(f"Selling {sym} ({reason}):", r.status_code, r.text[:200])
+            print(f"Closing {sym} ({reason}):", r.status_code, r.text[:200])
 
 
-def bought_today():
+def opened_today():
     midnight = datetime.now(timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
     orders = get(f"{TRADE}/orders", status="all", after=midnight, limit=50)
-    return any(o["side"] == "buy" for o in orders)
+    return any(o.get("position_intent") == "sell_to_open"
+               and o["status"] not in ("canceled", "expired", "rejected")
+               for o in orders)
 
 
 def pick_ticker(held):
@@ -64,39 +67,36 @@ def pick_ticker(held):
         price = item["price"]
         if sym in held or not sym.isalpha() or len(sym) > 5:
             continue
-        if price < MIN_PRICE:
+        if price < MIN_PRICE or price > float(NOTIONAL):
             continue
         asset = get(f"{TRADE}/assets/{sym}")
-        if not asset["tradable"]:
+        if not (asset["tradable"] and asset["shortable"]
+                and asset["easy_to_borrow"]):
             continue
-        frac = asset["fractionable"]
-        if not frac and price > float(NOTIONAL):
+        if asset.get("borrow_status", "easy_to_borrow") != "easy_to_borrow":
             continue
         print(f"Top gainer: {sym} up {item['percent_change']}%")
-        return sym, price, frac
-    return None, None, None
+        return sym, price
+    return None, None
 
 
 check_sells()
 
-if bought_today():
-    print("Already bought today, skipping buy")
+if opened_today():
+    print("Already opened a short today, skipping")
     raise SystemExit
 
 held = {p["symbol"] for p in get(f"{TRADE}/positions")}
-sym, price, frac = pick_ticker(held)
+sym, price = pick_ticker(held)
 if not sym:
-    print("No suitable ticker found")
+    print("No suitable shortable ticker found")
     raise SystemExit
 
-body = {"symbol": sym, "side": "buy", "type": "market",
-        "time_in_force": "day"}
-if frac:
-    body["notional"] = NOTIONAL
-    print(f"Buying ${NOTIONAL} of {sym} at about {price}")
-else:
-    qty = int(float(NOTIONAL) // price)
-    body["qty"] = str(qty)
-    print(f"Buying {qty} whole shares of {sym} at about {price}")
-order = requests.post(f"{TRADE}/orders", headers=H, json=body, timeout=30)
+qty = int(float(NOTIONAL) // price)
+print(f"Shorting {qty} shares of {sym} at about {price}")
+order = requests.post(
+    f"{TRADE}/orders", headers=H, timeout=30,
+    json={"symbol": sym, "qty": str(qty), "side": "sell",
+          "type": "market", "time_in_force": "day"},
+)
 print(order.status_code, order.json())
