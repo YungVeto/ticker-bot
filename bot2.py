@@ -78,7 +78,9 @@ def pick_ticker(held):
         return sym, price, frac
     return None, None, None
 
-
+if not get(f"{TRADE}/clock")["is_open"]:
+    print("Market closed, skipping")
+    raise SystemExit
 check_sells()
 
 if bought_today():
