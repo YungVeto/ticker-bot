@@ -1,12 +1,12 @@
 # Bot report
-Updated 2026-12-22 20:49 UTC
+Updated 2026-12-23 00:51 UTC
 
 ## bot1
-- Equity: $86,058.76
+- Equity: $86,063.87
 - Closed trades: 1 (1 winners)
 - Realized P/L: $152.66
-- Open positions: 1 (unrealized P/L $-0.15)
-  - SIF (short): entry 31.84, now 31.84, -0.02%
+- Open positions: 1 (unrealized P/L $4.96)
+  - SIF (short): entry 31.84, now 31.68, 0.50%
 
 ## bot2
 - Equity: $100,306.54
