@@ -1,5 +1,5 @@
 # Bot report
-Updated 2026-12-29 21:48 UTC
+Updated 2026-12-30 02:18 UTC
 
 ## bot1
 - Equity: $86,058.87
@@ -9,8 +9,8 @@ Updated 2026-12-29 21:48 UTC
   - SIF (short): entry 31.84, now 31.84, 0.00%
 
 ## bot2
-- Equity: $100,309.55
+- Equity: $100,309.62
 - Closed trades: 26 (16 winners)
 - Realized P/L: $307.42
-- Open positions: 1 (unrealized P/L $3.08)
-  - NVDA (long): entry 139.70, now 140.13, 0.31%
+- Open positions: 1 (unrealized P/L $3.15)
+  - NVDA (long): entry 139.70, now 140.14, 0.32%
